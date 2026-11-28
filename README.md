@@ -53,7 +53,7 @@ Software), or run `kohaku-tabletd settings`.
   so GNOME asks you to confirm (same as in GNOME Settings). The daemon switches
   between that default and the temporary zoom, which is never saved to GNOME.
 - **Integrations**: extras while the device is folded, each with its own
-  switch, e.g. keeping Dash to Dock visible (built in, off by default). Open for other docks,
+  switch, e.g. showing Dash to Dock and optionally keeping it always visible (built in, off by default). Open for other docks,
   launchers and desktops, see [`docs/INTEGRATIONS.md`](docs/INTEGRATIONS.md).
 - **Sources**: the last 50 trigger calls with their source (e.g. `keyd`) and
   process chain, plus a blocklist. Calls from blocked sources are refused.

@@ -28,6 +28,7 @@ class Integration:
     title = ""         # switch label in the settings window
     description = ""   # one line under the switch
     category = "desktop"  # one of CATEGORIES
+    requires = ""      # id of another integration this one builds on (optional)
 
     def available(self):
         """(ok, reason): can it run here? reason is shown when it can't."""
@@ -248,7 +249,7 @@ class IntegrationManager:
         for integration in self.integrations:
             record = self.store.get(integration.id)
             active = record.get("active", False)
-            want = tablet and integration.id in self.enabled
+            want = tablet and self.wanted(integration)
             try:
                 if want and not active:
                     ok, reason = integration.available()
@@ -269,6 +270,13 @@ class IntegrationManager:
                 log.warning("integration %s: %s", integration.id, exc)
         return changed
 
+    # [doc:int-requires]
+    def wanted(self, integration):
+        """Enabled, and the integration it builds on (if any) is enabled too."""
+        if integration.id not in self.enabled:
+            return False
+        return not integration.requires or integration.requires in self.enabled
+
     def describe(self):
         rows = []
         for integration in self.integrations:
@@ -282,5 +290,6 @@ class IntegrationManager:
                 "enabled": integration.id in self.enabled, "available": ok,
                 "active": self.store.get(integration.id).get("active", False),
                 "note": self.errors.get(integration.id) or reason,
+                "requires": integration.requires,
             })
         return rows

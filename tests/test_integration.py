@@ -76,6 +76,28 @@ class ManagerTest(unittest.TestCase):
         self.assertEqual({r["id"]: r["note"] for r in m.describe()}["broken"], "boom")
 
 
+class RequiresTest(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.store = integration.StateStore(os.path.join(self.tmp.name, "s.json"))
+
+    def test_dependent_only_runs_with_its_base(self):
+        base, pin = Recorder("base"), Recorder("pin")
+        pin.requires = "base"
+        m = integration.IntegrationManager(["pin"], [base, pin], self.store)
+        m.sync(True)
+        self.assertEqual(pin.calls, [])
+        self.assertEqual({r["id"]: r["requires"] for r in m.describe()}["pin"], "base")
+        m.enabled = {"base", "pin"}
+        m.sync(True)
+        self.assertEqual((base.calls, pin.calls), (["enter"], ["enter"]))
+        m.enabled = {"pin"}  # base switched off while folded: both restore
+        m.sync(True)
+        self.assertEqual(pin.calls[-1], ("leave", {"was": "previous"}))
+        self.assertEqual(base.calls[-1], ("leave", {"was": "previous"}))
+
+
 class DiscoverTest(unittest.TestCase):
     def test_packaged_and_local_plugins(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -93,7 +115,7 @@ class DiscoverTest(unittest.TestCase):
             with self.assertLogs("kohaku-tabletd", "WARNING"):
                 found = integration.discover(extra_dirs=[tmp])
         ids = [i.id for i in found]
-        self.assertEqual(ids, ["dash-to-dock", "my-launcher"])  # packaged wins the clash
+        self.assertEqual(ids, ["dash-to-dock", "dash-to-dock-pin", "my-launcher"])  # packaged wins the clash
         self.assertEqual(type(found[0]).__module__, "kohaku_tabletd.integrations.dash_to_dock")
 
 
@@ -190,6 +212,29 @@ class GSettingsOverrideTest(unittest.TestCase):
         dock, _calls = self.extension_dock(enabled=False)
         dock.extension_uuids = ("missing@example.com",)
         self.assertEqual(dock.available(), (False, "extension not installed"))
+
+    def test_dash_to_dock_split(self):
+        from kohaku_tabletd.integrations.dash_to_dock import DashToDock, DashToDockPin
+        self.assertEqual(DashToDock.overrides, {})  # keeps the user's autohide settings
+        self.assertEqual((DashToDockPin.overrides, DashToDockPin.requires),
+                         ({"dock-fixed": True}, "dash-to-dock"))
+        dock, calls = self.extension_dock(enabled=False)
+        dock.overrides = {}
+        settings, _ = dock._settings()
+        saved = dock.enter()
+        self.assertFalse(settings.get_boolean("dock-fixed"))  # untouched
+        self.assertIn(("EnableExtension", "dock@example.com"), calls)
+        dock.leave(saved)
+        self.assertEqual(calls[-1], ("DisableExtension", "dock@example.com"))
+
+    def test_state_saved_by_062_still_restores_dock_fixed(self):
+        dock, _calls = self.extension_dock(enabled=False)
+        dock.overrides = {}
+        settings, _ = dock._settings()
+        settings.set_boolean("dock-fixed", True)
+        dock.leave({"settings": {"dock-fixed": "false"}, "extension": "dock@example.com",
+                    "was_enabled": False})
+        self.assertFalse(settings.get_boolean("dock-fixed"))
 
     def test_unavailable_reasons(self):
         self.assertIn("not installed", self.dock(schema_id="org.example.none").available()[1])

@@ -229,13 +229,19 @@ class IntegrationsPage(Page):
             if not self.groups:
                 group.set_description(intro)
                 group.set_header_suffix(self._how_button())
+            titles = {i["id"]: i["title"] for i in items}
+            enabled_ids = {i["id"] for i in items if i["enabled"]}
             for item in (i for i in items if i["category"] == category):
                 subtitle = item["note"] or item["description"]
-                if item["active"]:
+                parent = item.get("requires", "")
+                blocked = bool(parent) and parent not in enabled_ids
+                if blocked:
+                    subtitle = f"Needs “{titles.get(parent, parent)}” · {subtitle}"
+                elif item["active"]:
                     subtitle = f"Active now · {subtitle}"
                 row = Adw.SwitchRow(title=item["title"], subtitle=subtitle, use_markup=False,
                                     active=item["enabled"],
-                                    sensitive=item["available"] or item["enabled"])
+                                    sensitive=(item["available"] and not blocked) or item["enabled"])
                 row.connect("notify::active", self._on_toggle, item["id"])
                 group.add(row)
             self.groups.append(group)

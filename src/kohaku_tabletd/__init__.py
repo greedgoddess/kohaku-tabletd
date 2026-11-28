@@ -1,6 +1,6 @@
 """kohaku-tabletd: tablet-mode aware display scaling with one D-Bus control point."""
 
-__version__ = "0.6.2"
+__version__ = "0.6.3"
 
 # [doc:pkg-bus-names]
 BUS_NAME = "io.github.greedgoddess.KohakuTabletd"

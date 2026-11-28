@@ -36,6 +36,7 @@ Each `# [doc:<id>]` comment in the code points here (`docs/CODE.md#<id>`).
 | <a id="int-base"></a>`int-base` | Plugin base class: id, title, description, category; `available()`, `enter()` returns what `leave()` restores. |
 | <a id="int-gsettings"></a>`int-gsettings` | Ready-made plugin for GSettings keys, incl. schemas shipped inside extensions; saves and restores the previous values. |
 | <a id="int-shell-ext"></a>`int-shell-ext` | GSettings plugin for a GNOME Shell extension that is also switched on while folded (if off) and off again afterwards, via the Shell's Extensions D-Bus API. |
+| <a id="int-requires"></a>`int-requires` | An integration with `requires` only runs while the one it builds on is enabled too. |
 | <a id="int-store"></a>`int-store` | Active integrations and their saved values in `~/.local/state/kohaku-tabletd/integrations.json`, so a crash still restores later. |
 | <a id="int-discover"></a>`int-discover` | Finds plugins in the package and in `~/.local/share/kohaku-tabletd/integrations/`; broken ones are logged and skipped, packaged ids win. |
 | <a id="int-manager"></a>`int-manager` | Makes each integration active exactly when folded and enabled; failures are isolated per integration and reported. |
@@ -44,7 +45,8 @@ Each `# [doc:<id>]` comment in the code points here (`docs/CODE.md#<id>`).
 
 | ID | What it does |
 |---|---|
-| <a id="d2d-integration"></a>`d2d-integration` | Dash to Dock / Ubuntu Dock: while folded, switches the extension on if it is off and sets `dock-fixed` (always visible, reserves its space). Built in, off until enabled. |
+| <a id="d2d-integration"></a>`d2d-integration` | Dash to Dock / Ubuntu Dock: while folded, switches the extension on if it is off; its own autohide settings stay as they are. Built in, off until enabled. |
+| <a id="d2d-pin"></a>`d2d-pin` | Separate switch: sets `dock-fixed` while folded (intelligent autohide off, dock reserves its space). Requires `dash-to-dock`. |
 
 ## `src/kohaku_tabletd/sensors.py`
 
@@ -150,7 +152,7 @@ Each `# [doc:<id>]` comment in the code points here (`docs/CODE.md#<id>`).
 | <a id="ui-page-base"></a>`ui-page-base` | Base class for a tab: daemon client, error toasts, opening links, signal hook. |
 | <a id="ui-scaling"></a>`ui-scaling` | Scaling tab: current mode (plus a warning with "How to fix" when a hinge sensor is frozen), GNOME's default scale (shows when GNOME is waiting for confirmation) and the temporary zoom. |
 | <a id="ui-scale-rows"></a>`ui-scale-rows` | Dropdowns of supported scales, or spin rows when none are reported. |
-| <a id="ui-integrations"></a>`ui-integrations` | Integrations tab: a switch per installed integration, grouped by category, with notes when unavailable and a "How to add" link. |
+| <a id="ui-integrations"></a>`ui-integrations` | Integrations tab: a switch per installed integration, grouped by category, with notes when unavailable, a "Needs …" hint for dependent switches, and a "How to add" link. |
 | <a id="ui-sources"></a>`ui-sources` | Sources tab: recent calls (with a hint and a "How to trigger" link to `docs/TRIGGERS.md`) and the blocklist, updated live from daemon signals. |
 | <a id="ui-recent"></a>`ui-recent` | Recent-call rows (newest first) with a Block/Unblock button; hinge rows have none. |
 | <a id="ui-blocklist"></a>`ui-blocklist` | Blocklist rows with remove buttons and an entry row to add a name. |

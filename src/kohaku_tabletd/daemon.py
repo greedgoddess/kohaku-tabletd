@@ -342,7 +342,8 @@ class Daemon:
                  "category": GLib.Variant("s", row["category"]),
                  "enabled": GLib.Variant("b", row["enabled"]),
                  "available": GLib.Variant("b", row["available"]),
-                 "active": GLib.Variant("b", row["active"]), "note": GLib.Variant("s", row["note"])}
+                 "active": GLib.Variant("b", row["active"]), "note": GLib.Variant("s", row["note"]),
+                 "requires": GLib.Variant("s", row["requires"])}
                 for row in self.integrations.describe()]),
             "update_state": GLib.Variant("s", self.update["state"]),
             "update_latest": GLib.Variant("s", self.update["latest"]),

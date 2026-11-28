@@ -16,7 +16,8 @@ says so and stays inactive.
 
 | Integration | What it does |
 |---|---|
-| Dash to Dock (also Ubuntu Dock) | Switches the extension on while folded if it is off, so you can have a dock in tablet mode only. Keeps it always visible (`dock-fixed`), which also reserves its space so maximized and tiled windows stop at its edge. Needs the extension installed, e.g. `sudo dnf install gnome-shell-extension-dash-to-dock`. |
+| Show Dash to Dock in tablet mode (also Ubuntu Dock) | Switches the extension on while folded if it is off, so you can have a dock in tablet mode only. Its own hide behaviour, e.g. intelligent autohide, stays as configured in Dash to Dock. Needs the extension installed, e.g. `sudo dnf install gnome-shell-extension-dash-to-dock`. |
+| Keep the dock always visible | Optional, on top of the one above: sets `dock-fixed` while folded, which turns off intelligent autohide and reserves the dock's space so maximized and tiled windows stop at its edge. |
 
 ## Writing one
 
@@ -74,6 +75,12 @@ class TabletPanel(GnomeExtensionOverride):
 
 INTEGRATIONS = [TabletPanel]
 ```
+
+### Building on another integration
+
+Set `requires = "<other id>"` to make a switch that only takes effect while
+that integration is enabled too (e.g. an extra tweak for a dock). The
+settings window shows it as "Needs …" otherwise.
 
 ### Anything else
 
